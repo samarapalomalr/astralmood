@@ -62,8 +62,9 @@ export function CardFace({ card }) {
   );
 }
 
-/** Carta que vira ao clicar (ou já virada, se revealed). Usa div em vez de button porque o
- * Firefox não aplica bem transformações 3D dentro de botões. */
+/** Carta que vira ao clicar (ou já virada, se revealed).
+ * A virada é uma animação 2D (scaleX): transformações 3D com backface-visibility deixavam
+ * o verso da carta "fantasma" na tela em alguns navegadores (Firefox). */
 export default function TarotCard({ card, revealed, onReveal, small = false }) {
   const flip = () => { if (!revealed && onReveal) onReveal(); };
   return (
@@ -72,10 +73,9 @@ export default function TarotCard({ card, revealed, onReveal, small = false }) {
       aria-label={revealed ? card.name + (card.reversed ? ", invertida" : "") : "Virar carta"}
       onClick={flip}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}>
-      <div className="tcard-inner">
-        <div className="tcard-side back"><CardBack /></div>
-        <div className="tcard-side front"><CardFace card={card} /></div>
-      </div>
+      {revealed
+        ? <div className="tcard-face" key="front"><CardFace card={card} /></div>
+        : <div className="tcard-face" key="back"><CardBack /></div>}
     </div>
   );
 }
