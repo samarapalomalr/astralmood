@@ -2,7 +2,7 @@
 
 Assistente de astrologia e tarô em português que **conversa com IA generativa (Google Gemini)** e **calcula o céu de verdade**. O modelo de linguagem interpreta e explica; as posições de planetas, casas e aspectos vêm de efemérides astronômicas implementadas do zero no backend, então a IA nunca inventa onde um planeta estava.
 
-**Demo:** _link do Render aqui_
+**Demo:** https://astralmood.onrender.com (plano gratuito: a primeira visita pode levar até 1 minuto para acordar o servidor)
 
 ## O que dá para fazer
 
