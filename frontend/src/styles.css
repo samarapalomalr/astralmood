@@ -175,18 +175,72 @@ h3 { font-size: 1.1rem; margin: 22px 0 10px; color: var(--brass); font-weight: 4
 .track i { display: block; height: 100%; border-radius: 99px; }
 .bar b { text-align: right; font-weight: 500; }
 
-.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding-bottom: 48px; }
+.tables {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 36px; padding-bottom: 48px; align-items: start;
+  grid-template-areas: "pos guide" "asp guide";
+}
+.t-positions { grid-area: pos; }
+.t-aspects { grid-area: asp; }
+.guide { grid-area: guide; position: sticky; top: 86px; align-self: start; }
 .positions { width: 100%; border-collapse: collapse; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
 .positions th { text-align: left; font-weight: 500; color: var(--mist); padding: 6px 8px; border-bottom: 1px solid var(--ink-3); }
 .positions td { padding: 7px 8px; border-bottom: 1px solid #322d7288; }
+.positions tbody tr { cursor: pointer; }
+.positions tbody tr:hover td { background: #322d7255; }
+.positions tbody tr.on td { background: var(--ink-3); }
+.positions tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--brass); }
+.th-hint { display: block; font-size: 0.72rem; color: var(--brass); opacity: 0.85; }
 .positions .g { font-family: var(--glyph); color: var(--brass); display: inline-block; width: 1.4em; }
 .retro { color: var(--rose); text-decoration: none; }
-.aspects { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 0.93rem; }
-.aspects li { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.aspects { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; font-size: 0.93rem; }
+.aspects li button {
+  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; width: 100%; text-align: left;
+  background: none; border: 1px solid transparent; border-radius: 10px; padding: 5px 8px; margin-left: -8px; cursor: pointer;
+}
+.aspects li button:hover { border-color: var(--ink-3); }
+.aspects li button.on { background: var(--ink-2); border-color: var(--brass); }
 .aspects b { font-weight: 500; color: var(--brass); }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; transform: translateY(-1px); }
 .legend { display: flex; gap: 16px; font-size: 0.8rem; color: var(--mist); margin-top: 14px; }
 .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 4px; }
+
+.wheel-hint { text-align: center; margin: 6px 0 0; }
+.explain { margin-top: 14px; font-size: 0.9rem; }
+.explain summary { cursor: pointer; color: var(--brass); }
+.explain p { color: var(--mist); margin: 8px 0; }
+.explain ul { margin: 6px 0; padding-left: 18px; color: var(--mist); }
+.explain li.on { color: var(--ivory); }
+
+/* como ler + explicador */
+.reading-key { margin-top: 26px; }
+.rk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.rk-grid > div { border-top: 1px solid var(--brass); padding-top: 10px; }
+.rk-grid b { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+.rk-grid b span { font-family: var(--sans); font-weight: 400; font-size: 0.8rem; color: var(--brass); margin-left: 6px; }
+.rk-grid p { margin: 4px 0 0; color: var(--mist); font-size: 0.9rem; }
+
+.guide-card { background: var(--ink-2); border: 1px solid var(--ink-3); border-radius: 16px; padding: 18px 20px 20px; margin-top: 22px; }
+.guide-head { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; }
+.guide-glyph { font: 2rem var(--glyph); text-align: center; }
+.guide-head h4 { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; margin: 0; }
+.guide-head p { margin: 2px 0 0; }
+.guide-nav { display: flex; gap: 4px; }
+.guide-nav button {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ink-3); background: none;
+  color: var(--ivory); cursor: pointer; font-size: 1.1rem; line-height: 1;
+}
+.guide-nav button:hover { border-color: var(--brass); color: var(--brass); }
+.guide-synth { font-family: var(--serif); font-size: 1.12rem; line-height: 1.5; margin: 14px 0; padding-left: 12px; border-left: 2px solid var(--brass); }
+.guide-parts { margin: 0; display: grid; gap: 10px; }
+.guide-parts dt { font-weight: 600; }
+.guide-parts dd { margin: 2px 0 0; color: var(--mist); font-size: 0.92rem; }
+.guide-parts .k { display: inline-block; min-width: 58px; font-weight: 400; font-size: 0.75rem; color: var(--brass); }
+.guide-note { font-size: 0.88rem; color: var(--mist); margin: 12px 0 0; }
+.guide-note b { color: var(--ivory); font-weight: 600; }
+.guide-sub { font-size: 0.82rem; color: var(--brass); margin: 16px 0 8px; }
+.guide-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-chips .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; padding: 6px 12px; }
+.guide-ask { margin-top: 16px; width: 100%; }
 
 /* roda */
 .wheel { overflow: visible; }
@@ -201,6 +255,8 @@ h3 { font-size: 1.1rem; margin: 22px 0 10px; color: var(--brass); font-weight: 4
 .house-num { fill: var(--mist); font: 11px var(--sans); text-anchor: middle; dominant-baseline: central; opacity: 0.8; }
 .sign-glyph { font: 21px var(--glyph); text-anchor: middle; dominant-baseline: central; }
 .planet { cursor: default; }
+.planet.clickable { cursor: pointer; }
+.planet.on .planet-disc { stroke: var(--brass); stroke-opacity: 1; stroke-width: 2; fill: var(--ink-3); }
 .planet-disc { fill: var(--ink); stroke: var(--brass); stroke-opacity: 0.35; }
 .planet-tick { stroke: var(--ivory); stroke-width: 1.5; }
 .planet-glyph { fill: var(--ivory); font: 18px var(--glyph); text-anchor: middle; dominant-baseline: central; }
@@ -239,6 +295,8 @@ h3 { font-size: 1.1rem; margin: 22px 0 10px; color: var(--brass); font-weight: 4
 /* ------------------------------------------------------------ responsivo */
 @media (max-width: 1100px) {
   .chart-grid, .tables, .syn-cols, .sky-grid { grid-template-columns: 1fr; }
+  .tables { grid-template-areas: "pos" "guide" "asp"; }
+  .guide { position: static; scroll-margin-top: 120px; }
   .syn-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
@@ -251,6 +309,7 @@ h3 { font-size: 1.1rem; margin: 22px 0 10px; color: var(--brass); font-weight: 4
   .profile.open { display: block; }
   .profile-card { position: static; }
   .chat { height: calc(100vh - 112px); }
+  .rk-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dots::after { animation: none; }

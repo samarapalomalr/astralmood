@@ -4,7 +4,7 @@ import { SIGNS, ELEMENT_COLOR, ASPECT_COLOR, glyph } from "../astro.js";
 const R_OUT = 292, R_SIGN = 250, R_PLANET = 212, R_HOUSE = 104, R_IN = 92;
 
 /** Roda do mapa: Ascendente à esquerda, zodíaco no sentido anti-horário, como nos mapas impressos. */
-export default function ChartWheel({ chart, outer = null, size = 560, compact = false }) {
+export default function ChartWheel({ chart, outer = null, size = 560, compact = false, selected = null, onSelect = null }) {
   const [hover, setHover] = useState(null);
   if (!chart) return null;
   const asc = chart.points.find((p) => p.key === "asc")?.lon ?? 0;
@@ -19,7 +19,10 @@ export default function ChartWheel({ chart, outer = null, size = 560, compact = 
     (a) => a.nature !== "neutro" && a.orb <= 6 && pos[a.a] !== undefined && pos[a.b] !== undefined
       && a.a !== "node" && a.b !== "node",
   );
-  const active = hover ? new Set([hover]) : null;
+  const chosen = selected == null ? [] : [].concat(selected);
+  const active = hover ? new Set([hover]) : chosen.length ? new Set(chosen) : null;
+  // com um aspecto escolhido, só a linha dele fica acesa
+  const pair = !hover && chosen.length === 2 ? chosen : null;
 
   return (
     <svg className="wheel" viewBox="-300 -300 600 600" width={size} height={size} role="img"
@@ -68,7 +71,7 @@ export default function ChartWheel({ chart, outer = null, size = 560, compact = 
       {/* aspectos */}
       {aspects.map((a, i) => {
         const [x1, y1] = xy(pos[a.a], R_IN), [x2, y2] = xy(pos[a.b], R_IN);
-        const on = !active || active.has(a.a) || active.has(a.b);
+        const on = pair ? pair.includes(a.a) && pair.includes(a.b) : !active || active.has(a.a) || active.has(a.b);
         return (
           <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={ASPECT_COLOR[a.nature]}
             strokeWidth={a.orb < 2 ? 1.6 : 1} opacity={on ? 0.85 : 0.08}
@@ -78,7 +81,7 @@ export default function ChartWheel({ chart, outer = null, size = 560, compact = 
 
       {/* planetas (anel interno) */}
       {placed.map((p) => <Planet key={p.key} p={p} xy={xy} r={outer ? R_PLANET - 48 : R_PLANET} compact={compact}
-        dim={active && !active.has(p.key)} onHover={setHover} />)}
+        dim={active && !active.has(p.key) ? (hover ? 0.3 : 0.55) : 0} on={chosen.includes(p.key)} onHover={setHover} onSelect={onSelect} />)}
       {/* segundo mapa (sinastria): anel externo da área das casas, em rosa */}
       {outerPlaced.map((p) => <Planet key={"o" + p.key} p={p} xy={xy} r={R_PLANET + 6} outer compact
         onHover={() => {}} />)}
@@ -86,13 +89,16 @@ export default function ChartWheel({ chart, outer = null, size = 560, compact = 
   );
 }
 
-function Planet({ p, xy, r, compact, dim, onHover, outer }) {
+function Planet({ p, xy, r, compact, dim, on, onHover, onSelect, outer }) {
   const [tx, ty] = xy(p.lon, R_SIGN - 2);
   const [tx2, ty2] = xy(p.lon, R_SIGN - 9);
   const [gx, gy] = xy(p.shown, r);
   const deg = Math.floor(p.degree);
   return (
-    <g className={`planet${outer ? " outer" : ""}`} opacity={dim ? 0.3 : 1}
+    <g className={`planet${outer ? " outer" : ""}${onSelect ? " clickable" : ""}${on ? " on" : ""}`} opacity={dim || 1}
+      onClick={onSelect ? () => onSelect(p.key) : undefined}
+      onKeyDown={onSelect ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(p.key); } } : undefined}
+      role={onSelect ? "button" : undefined}
       onMouseEnter={() => onHover(p.key)} onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(p.key)} onBlur={() => onHover(null)} tabIndex={compact ? -1 : 0}>
       <line x1={tx} y1={ty} x2={tx2} y2={ty2} className="planet-tick" />
